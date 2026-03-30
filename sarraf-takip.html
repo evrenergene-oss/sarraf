@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sarraf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#C9A84C">
+<meta name="description" content="Sarraf Günlük Takip Sistemi">
+<title>Sarraf Defteri</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230D0D0D'/><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6914;--bg:#0D0D0D;--bg2:#141414;--bg3:#1C1C1C;--border:#2A2A2A;--text:#F0EAD6;--text-dim:#8A8070;--green:#4CAF7A;--red:#E05555;--blue:#5B9BD5;--purple:#9B7FD4;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:'Josefin Sans',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden;}
+  header{background:linear-gradient(135deg,#0D0D0D 0%,#1a1500 50%,#0D0D0D 100%);border-bottom:1px solid var(--gold-dark);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 20px rgba(201,168,76,.3);}
+  .logo h1{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold-light);letter-spacing:2px;}
+  .logo span{font-size:9px;color:var(--text-dim);letter-spacing:3px;}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .fiyat-bar{display:flex;gap:10px;align-items:center;}
+  .fiyat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:5px 10px;font-size:11px;line-height:1.4;}
+  .fc-label{color:var(--text-dim);letter-spacing:1px;font-size:9px;}
+  .fc-val{color:var(--gold-light);font-weight:600;}
+  .header-date .date-big{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-light);text-align:right;}
+  .header-date .date-small{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-align:right;}
+  nav.main-nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;overflow-x:auto;scrollbar-width:none;}
+  nav.main-nav::-webkit-scrollbar{display:none;}
+  .tab-btn{background:none;border:none;color:var(--text-dim);font-family:'Josefin Sans',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+  .tab-btn:hover{color:var(--gold-light);}
+  .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+  .sub-nav{display:flex;background:var(--bg3);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;overflow-x:auto;scrollbar-width:none;}
+  .sub-nav::-webkit-scrollbar{display:none;}
+  .sub-btn{background:none;border:none;color:var(--text-dim);font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+  .sub-btn:hover{color:var(--gold-light);}
+  .sub-btn.active{color:var(--gold-light);border-bottom-color:var(--gold-dark);}
+  main{padding:20px 24px;max-width:1350px;margin:0 auto;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .cards-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+  .cards-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+  .cards-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .card.cg::before{background:linear-gradient(90deg,var(--gold-dark),var(--gold));}
+  .card.gr::before{background:var(--green);}
+  .card.rd::before{background:var(--red);}
+  .card.bl::before{background:var(--blue);}
+  .card.pu::before{background:var(--purple);}
+  .card-label{font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px;}
+  .card-value{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;}
+  .card-value.pos{color:var(--green);}
+  .card-value.neg{color:var(--red);}
+  .card-sub{font-size:10px;color:var(--text-dim);margin-top:3px;}
+  .panel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:20px;overflow:hidden;}
+  .panel-header{background:var(--bg3);padding:12px 18px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .panel-body{padding:18px;}
+  .form-row{display:grid;gap:12px;margin-bottom:12px;}
+  .c2{grid-template-columns:1fr 1fr;}
+  .c3{grid-template-columns:1fr 1fr 1fr;}
+  .c4{grid-template-columns:1fr 1fr 1fr 1fr;}
+  .c5{grid-template-columns:1fr 1fr 1fr 1fr 1fr;}
+  .c6{grid-template-columns:1fr 1fr 1fr 1fr 1fr 90px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);}
+  input,select{background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'Josefin Sans',sans-serif;font-size:13px;padding:8px 10px;outline:none;transition:border-color .2s;width:100%;}
+  input:focus,select:focus{border-color:var(--gold-dark);}
+  .ro{background:var(--bg3)!important;color:var(--gold)!important;cursor:default!important;}
+  select option{background:var(--bg2);}
+  .btn{padding:9px 18px;border:none;border-radius:4px;cursor:pointer;font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:all .2s;touch-action:manipulation;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;font-weight:600;}
+  .btn-gold:hover{filter:brightness(1.15);}
+  .btn-ghost{background:var(--bg3);color:var(--text-dim);border:1px solid var(--border);}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-green{background:var(--green);color:#000;font-weight:600;}
+  .btn-blue{background:var(--blue);color:#fff;font-weight:600;}
+  .btn-sm{padding:4px 8px;font-size:9px;}
+  .btn-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  thead th{background:var(--bg3);padding:9px 12px;text-align:left;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+  tbody tr:hover{background:rgba(201,168,76,.04);}
+  tbody td{padding:9px 12px;white-space:nowrap;}
+  .badge{display:inline-block;padding:2px 7px;border-radius:3px;font-size:9px;letter-spacing:1px;font-weight:600;}
+  .bg{background:rgba(76,175,122,.15);color:var(--green);}
+  .br{background:rgba(224,85,85,.15);color:var(--red);}
+  .bo{background:rgba(201,168,76,.15);color:var(--gold);}
+  .bb{background:rgba(91,155,213,.15);color:var(--blue);}
+  .bp{background:rgba(155,127,212,.15);color:var(--purple);}
+  .tg{color:var(--green);}
+  .tr{color:var(--red);}
+  .to{color:var(--gold);}
+  .td{color:var(--text-dim);}
+  .divider{height:1px;background:var(--border);margin:14px 0;}
+  .total-row{display:flex;gap:28px;padding:8px 0;flex-wrap:wrap;}
+  .empty-state{text-align:center;padding:32px;color:var(--text-dim);font-size:11px;letter-spacing:1px;}
+  .kasa-big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+  .kbc{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:20px;text-align:center;}
+  .kbc.gin{border-color:rgba(76,175,122,.4);}
+  .kbc.cik{border-color:rgba(224,85,85,.4);}
+  .kbc-label{font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:8px;}
+  .kbc-val{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;}
+  .kbc-cnt{font-size:10px;color:var(--text-dim);margin-top:4px;}
+  .fiyat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+  .fiyat-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;transition:border-color .2s;}
+  .fiyat-card:hover{border-color:var(--gold-dark);}
+  .fcn{font-size:9px;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase;}
+  .fcp{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold-light);}
+  .fca{font-size:10px;color:var(--text-dim);margin-top:2px;}
+  .altin-tc{display:none;}
+  .altin-tc.active{display:block;}
+  .stat{font-size:9px;letter-spacing:1px;color:var(--text-dim);}
+  .stat.ok{color:var(--green);}
+  .stat.err{color:var(--red);}
+  .rapor-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .oi{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+  .oi:last-child{border-bottom:none;}
+
+  /* KİŞİLER */
+  .kisiler-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}
+  .kisi-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .2s;cursor:pointer;}
+  .kisi-card:hover{border-color:var(--gold-dark);}
+  .kisi-card.selected{border-color:var(--gold);box-shadow:0 0 16px rgba(201,168,76,.2);}
+  .kisi-card-head{background:var(--bg3);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+  .kisi-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-light);font-weight:600;}
+  .kisi-body{padding:14px 16px;}
+  .kisi-stat-row{display:flex;justify-content:space-between;gap:8px;}
+  .kisi-stat{flex:1;text-align:center;padding:8px;background:var(--bg);border-radius:6px;border:1px solid var(--border);}
+  .kisi-stat-label{font-size:8px;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;}
+  .kisi-stat-val{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;}
+  .kisi-net{margin-top:10px;padding:8px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;}
+  .kisi-net.alacak{background:rgba(76,175,122,.12);border:1px solid rgba(76,175,122,.3);}
+  .kisi-net.borc{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.3);}
+  .kisi-net.sifir{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);}
+  .kisi-islem-panel{display:none;}
+  .kisi-islem-panel.open{display:block;}
+
+  /* STOK */
+  .stok-section{margin-bottom:24px;}
+  .stok-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+  .stok-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .stok-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;position:relative;}
+  .stok-item::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:8px 8px 0 0;}
+  .stok-item.pos::before{background:var(--green);}
+  .stok-item.neg::before{background:var(--red);}
+  .stok-item.zero::before{background:var(--border);}
+  .stok-name{font-size:9px;letter-spacing:1.5px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;}
+  .stok-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:4px;}
+  .stok-detail{font-size:9px;color:var(--text-dim);line-height:1.6;}
+
+  /* PWA INSTALL BANNER */
+  .pwa-banner{background:linear-gradient(135deg,#1a1500,#2a2000);border:1px solid var(--gold-dark);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .pwa-banner-text{font-size:11px;color:var(--text-dim);line-height:1.6;}
+  .pwa-banner-text strong{color:var(--gold-light);}
+  #pwa-banner{display:none;}
+
+  @media(max-width:900px){
+    .cards-row,.fiyat-grid{grid-template-columns:1fr 1fr;}
+    .cards-row-3,.cards-row-4{grid-template-columns:1fr 1fr;}
+    .c4,.c5,.c6{grid-template-columns:1fr 1fr;}
+    .rapor-grid,.kasa-big{grid-template-columns:1fr;}
+    .kisiler-grid{grid-template-columns:1fr 1fr;}
+    .stok-grid{grid-template-columns:1fr 1fr;}
+    main,header,nav.main-nav,.sub-nav{padding-left:12px;padding-right:12px;}
+    .fiyat-bar{display:none;}
+    .c3{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:600px){
+    .cards-row,.fiyat-grid,.cards-row-3,.cards-row-4{grid-template-columns:1fr 1fr;}
+    .kisiler-grid{grid-template-columns:1fr;}
+    .stok-grid{grid-template-columns:1fr 1fr;}
+    .c2,.c3,.c4,.c5,.c6{grid-template-columns:1fr;}
+    .logo h1{font-size:15px;}
+    main{padding:12px;}
+  }
+  @media print{header,nav,button,.sub-nav{display:none!important;}.tab-content{display:block!important;}}
+</style>
+</head>
+<body>
+
+<!-- PWA INSTALL BANNER -->
+<div id="pwa-banner" style="padding:12px 24px 0;">
+  <div class="pwa-banner">
+    <div class="pwa-banner-text">
+      <strong>📱 Ana Ekrana Ekle</strong><br>
+      Bu uygulamayı telefonunuza kurmak için butona tıklayın.
+    </div>
+    <div style="display:flex;gap:8px;flex-shrink:0;">
+      <button class="btn btn-gold" id="pwa-install-btn">⬇ Kur</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('pwa-banner').style.display='none'">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- IOS INSTALL BANNER -->
+<div id="ios-banner" style="padding:12px 24px 0;display:none;">
+  <div class="pwa-banner">
+    <div class="pwa-banner-text">
+      <strong>📱 iPhone/iPad'e Ekle:</strong> Safari'de
+      <strong>Paylaş</strong> butonuna → <strong>"Ana Ekrana Ekle"</strong> seçeneğine dokunun.
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ios-banner').style.display='none'">✕</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div><h1>SARRAF DEFTERİ</h1><span>Günlük Takip Sistemi</span></div>
+  </div>
+  <div class="header-right">
+    <div class="fiyat-bar">
+      <div class="fiyat-chip"><div class="fc-label">GRAM ALTIN</div><div class="fc-val" id="hgram">—</div></div>
+      <div class="fiyat-chip"><div class="fc-label">ÇEYREK</div><div class="fc-val" id="hceyrek">—</div></div>
+      <div class="fiyat-chip"><div class="fc-label">TAM</div><div class="fc-val" id="htam">—</div></div>
+      <div class="fiyat-chip"><div class="fc-label">USD/TRY</div><div class="fc-val" id="husd">—</div></div>
+    </div>
+    <div class="header-date">
+      <div class="date-big" id="hDate">—</div>
+      <div class="date-small" id="hDay">—</div>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <button class="tab-btn active" onclick="sTab('ozet',this)">📊 Özet</button>
+  <button class="tab-btn" onclick="sTab('anakasa',this)">🏦 Ana Kasa</button>
+  <button class="tab-btn" onclick="sTab('altin',this)">🥇 Altın</button>
+  <button class="tab-btn" onclick="sTab('urun',this)">💍 Kuyum</button>
+  <button class="tab-btn" onclick="sTab('doviz',this)">💱 Döviz</button>
+  <button class="tab-btn" onclick="sTab('kisiler',this)">👥 Kişiler</button>
+  <button class="tab-btn" onclick="sTab('stok',this)">📦 Stok & Kasa</button>
+  <button class="tab-btn" onclick="sTab('fiyatlar',this)">📈 Fiyatlar</button>
+  <button class="tab-btn" onclick="sTab('rapor',this)">📋 Rapor</button>
+</nav>
+
+<main>
+
+<!-- ÖZET -->
+<div id="tab-ozet" class="tab-content active">
+  <div class="cards-row">
+    <div class="card gr"><div class="card-label">Ana Kasa Girişi</div><div class="card-value pos" id="s-kg">0 ₺</div><div class="card-sub">bugün</div></div>
+    <div class="card rd"><div class="card-label">Ana Kasa Çıkışı</div><div class="card-value neg" id="s-kc">0 ₺</div><div class="card-sub">bugün</div></div>
+    <div class="card cg"><div class="card-label">Net Kasa</div><div class="card-value" id="s-net">0 ₺</div><div class="card-sub">giriş − çıkış</div></div>
+    <div class="card bl"><div class="card-label">Kuyum Cirosu</div><div class="card-value" id="s-uc">0 ₺</div><div class="card-sub" id="s-ua">0 adet</div></div>
+    <div class="card pu"><div class="card-label">Altın İşlemleri</div><div class="card-value" id="s-ac">0 ₺</div><div class="card-sub" id="s-ai">0 işlem</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">⚡ Son İşlemler</div>
+    <div class="panel-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Saat</th><th>Tür</th><th>Açıklama</th><th>Tutar</th><th>Kategori</th></tr></thead>
+        <tbody id="sonBody"><tr><td colspan="5" class="empty-state">Henüz işlem girilmedi.</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANA KASA -->
+<div id="tab-anakasa" class="tab-content">
+  <div class="kasa-big">
+    <div class="kbc gin"><div class="kbc-label">💚 TOPLAM GİRİŞ</div><div class="kbc-val tg" id="ak-gt">0 ₺</div><div class="kbc-cnt" id="ak-gc">0 işlem</div></div>
+    <div class="kbc cik"><div class="kbc-label">🔴 TOPLAM ÇIKIŞ</div><div class="kbc-val tr" id="ak-ct">0 ₺</div><div class="kbc-cnt" id="ak-cc">0 işlem</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><span>➕ Nakit Giriş / Çıkış</span></div>
+    <div class="panel-body">
+      <div class="form-row c5">
+        <div class="form-group"><label>İşlem Türü</label>
+          <select id="ak-tur"><option value="giris">💚 Nakit Giriş</option><option value="cikis">🔴 Nakit Çıkış</option></select></div>
+        <div class="form-group"><label>Kategori</label>
+          <select id="ak-kat">
+            <option>Satış Geliri</option><option>Altın Alımı Ödemesi</option><option>Altın Satım Tahsilatı</option>
+            <option>Döviz Alımı</option><option>Döviz Satımı</option><option>Masraf</option>
+            <option>Personel Ödemesi</option><option>Kira</option><option>Tedarikçi</option><option>Vergi / Harç</option><option>Diğer</option>
+          </select></div>
+        <div class="form-group"><label>Tutar (₺)</label><input type="number" id="ak-tutar" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label>Not / Açıklama</label><input type="text" id="ak-not" placeholder="Müşteri, not..."></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn btn-gold" onclick="kasaEkle()">✓ Kaydet</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><span>📋 Bugünkü Kasa Hareketleri</span><span class="stat" id="ak-net-h">NET: 0 ₺</span></div>
+    <div class="panel-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Saat</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead>
+        <tbody id="kasaBody"><tr><td colspan="6" class="empty-state">Henüz işlem yok.</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALTIN -->
+<div id="tab-altin" class="tab-content">
+  <div class="sub-nav" id="altinNav"></div>
+  <div id="altinContainer"></div>
+</div>
+
+<!-- KUYUM -->
+<div id="tab-urun" class="tab-content">
+  <div class="panel">
+    <div class="panel-header">➕ Kuyum / Ürün Satışı Ekle</div>
+    <div class="panel-body">
+      <div class="form-row c6">
+        <div class="form-group"><label>Ürün Adı</label><input type="text" id="u-ad" placeholder="Bilezik, Yüzük..."></div>
+        <div class="form-group"><label>Kategori / Ayar</label>
+          <select id="u-kat"><option>14 Ayar</option><option>18 Ayar</option><option>22 Ayar</option><option>Gümüş</option><option>Pırlanta</option><option>Saat</option><option>Diğer</option></select></div>
+        <div class="form-group"><label>Gram</label><input type="number" id="u-gram" placeholder="5.20" step="0.01"></div>
+        <div class="form-group"><label>Adet</label><input type="number" id="u-adet" value="1" min="1"></div>
+        <div class="form-group"><label>Ödeme</label>
+          <select id="u-odeme"><option>Nakit</option><option>Kart</option><option>Havale / EFT</option><option>Takasa</option></select></div>
+        <div class="form-group"><label>Not</label><input type="text" id="u-not" placeholder="Müşteri..."></div>
+      </div>
+      <div class="form-row c4">
+        <div class="form-group"><label>Alış Fiyatı (₺)</label><input type="number" id="u-alis" placeholder="0.00" step="0.01" oninput="calcUKar()"></div>
+        <div class="form-group"><label>Satış Fiyatı (₺)</label><input type="number" id="u-satis" placeholder="0.00" step="0.01" oninput="calcUKar()"></div>
+        <div class="form-group"><label>Hesaplanan Kâr (₺)</label><input id="u-kar" class="ro" readonly placeholder="—"></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn btn-gold" onclick="urunEkle()">✓ Kaydet</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">📋 Bugünkü Kuyum Satışları</div>
+    <div class="panel-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Saat</th><th>Ürün</th><th>Kategori</th><th>Gram</th><th>Adet</th><th>Alış</th><th>Satış</th><th>Kâr</th><th>Ödeme</th><th>Not</th><th></th></tr></thead>
+        <tbody id="urunBody"><tr><td colspan="11" class="empty-state">Henüz satış yok.</td></tr></tbody>
+      </table></div>
+      <div id="urunTop" style="display:none;"><div class="divider"></div>
+        <div class="total-row"><span class="td" style="font-size:9px;letter-spacing:1px;">TOPLAM</span>
+          <span>Adet: <strong class="to" id="ut-a">0</strong></span>
+          <span>Ciro: <strong class="tg" id="ut-c">0 ₺</strong></span>
+          <span>Kâr: <strong class="tg" id="ut-k">0 ₺</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DÖVİZ -->
+<div id="tab-doviz" class="tab-content">
+  <div class="panel">
+    <div class="panel-header">➕ Döviz İşlemi Ekle</div>
+    <div class="panel-body">
+      <div class="form-row c5">
+        <div class="form-group"><label>İşlem</label>
+          <select id="d-islem"><option value="Alış">▼ Alış (Aldım)</option><option value="Satış">▲ Satış (Sattım)</option></select></div>
+        <div class="form-group"><label>Döviz</label>
+          <select id="d-tur"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>SAR</option><option>Diğer</option></select></div>
+        <div class="form-group"><label>Miktar</label><input type="number" id="d-miktar" placeholder="100" oninput="calcD()"></div>
+        <div class="form-group"><label>Kur (₺)</label><input type="number" id="d-kur" placeholder="38.50" step="0.01" oninput="calcD()"></div>
+        <div class="form-group"><label>Toplam (₺)</label><input id="d-toplam" class="ro" readonly placeholder="—"></div>
+      </div>
+      <div class="form-row c2">
+        <div class="form-group"><label>Not</label><input type="text" id="d-not" placeholder="Müşteri..."></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn btn-gold" onclick="dovizEkle()">✓ Kaydet</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">📋 Bugünkü Döviz İşlemleri</div>
+    <div class="panel-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Saat</th><th>İşlem</th><th>Döviz</th><th>Miktar</th><th>Kur</th><th>Toplam (₺)</th><th>Not</th><th></th></tr></thead>
+        <tbody id="dovizBody"><tr><td colspan="8" class="empty-state">Henüz işlem yok.</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- KİŞİLER -->
+<div id="tab-kisiler" class="tab-content">
+  <!-- Özet Kartlar -->
+  <div class="cards-row-3" id="kisi-ozet-cards">
+    <div class="card gr"><div class="card-label">Toplam Çevir Alacağı</div><div class="card-value pos" id="ksk-alacak">0 ₺</div><div class="card-sub" id="ksk-alacak-c">0 kişi</div></div>
+    <div class="card rd"><div class="card-label">Toplam Çevir Borcu</div><div class="card-value neg" id="ksk-borc">0 ₺</div><div class="card-sub" id="ksk-borc-c">0 kişi</div></div>
+    <div class="card cg"><div class="card-label">Net Bakiye</div><div class="card-value" id="ksk-net">0 ₺</div><div class="card-sub">alacak − borç</div></div>
+  </div>
+
+  <!-- Yeni Kişi Ekle -->
+  <div class="panel">
+    <div class="panel-header">➕ Yeni Kişi Ekle</div>
+    <div class="panel-body">
+      <div class="form-row c3">
+        <div class="form-group"><label>Kişi Adı / Firma</label><input type="text" id="kisi-ad" placeholder="Ahmet Bey, Altın Sarraf..."></div>
+        <div class="form-group"><label>Telefon (opsiyonel)</label><input type="text" id="kisi-tel" placeholder="0555..."></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn btn-gold" onclick="kisiEkle()">✓ Kişi Ekle</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İşlem Ekle -->
+  <div class="panel">
+    <div class="panel-header">💱 Çevir Alacağı / Borcu İşlemi Ekle</div>
+    <div class="panel-body">
+      <div class="form-row c5">
+        <div class="form-group"><label>Kişi Seç</label>
+          <select id="ci-kis"><option value="">— Kişi Seçin —</option></select></div>
+        <div class="form-group"><label>İşlem Türü</label>
+          <select id="ci-tur">
+            <option value="alacak">📥 Çevir Alacağı (Bizde kalacak)</option>
+            <option value="borc">📤 Çevir Borcu (Ödeyeceğiz)</option>
+          </select></div>
+        <div class="form-group"><label>Tutar (₺)</label><input type="number" id="ci-tutar" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label>Açıklama</label><input type="text" id="ci-acik" placeholder="USD çevirdi, altın aldı..."></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn btn-gold" onclick="cevirEkle()">✓ Kaydet</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kişi Kartları -->
+  <div id="kisilerGrid" class="kisiler-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-dim);font-size:11px;letter-spacing:1px;">
+      Henüz kişi eklenmedi. Yukarıdan kişi ekleyin.
+    </div>
+  </div>
+
+  <!-- Seçili Kişi İşlemleri -->
+  <div id="kisi-islem-panel" class="panel kisi-islem-panel">
+    <div class="panel-header" id="kisi-islem-baslik">📋 İşlemler</div>
+    <div class="panel-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Saat</th><th>Tür</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead>
+        <tbody id="kisiIslemBody"><tr><td colspan="5" class="empty-state">İşlem yok.</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- STOK & KASA -->
+<div id="tab-stok" class="tab-content">
+  <!-- Kasa Durumu -->
+  <div class="stok-section">
+    <div class="stok-title">🏦 Kasa Durumu</div>
+    <div class="cards-row-4">
+      <div class="card gr"><div class="card-label">Toplam Giriş</div><div class="card-value pos" id="st-kg">0 ₺</div><div class="card-sub">bugün</div></div>
+      <div class="card rd"><div class="card-label">Toplam Çıkış</div><div class="card-value neg" id="st-kc">0 ₺</div><div class="card-sub">bugün</div></div>
+      <div class="card cg"><div class="card-label">Net Kasa</div><div class="card-value" id="st-knet">0 ₺</div><div class="card-sub">nakit bakiye</div></div>
+      <div class="card bl"><div class="card-label">Kuyum + Altın + Döviz</div><div class="card-value" id="st-ttoplam">0 ₺</div><div class="card-sub">ciro toplamı</div></div>
+    </div>
+  </div>
+
+  <!-- Altın Stoku -->
+  <div class="stok-section">
+    <div class="stok-title">🥇 Altın Stok Durumu</div>
+    <div id="stok-altin-grid" class="stok-grid"></div>
+  </div>
+
+  <!-- Döviz Stoku -->
+  <div class="stok-section">
+    <div class="stok-title">💱 Döviz Stok Durumu</div>
+    <div id="stok-doviz-grid" class="stok-grid">
+      <div style="grid-column:1/-1;" class="empty-state">Döviz işlemi girilmedi.</div>
+    </div>
+  </div>
+
+  <!-- Kişi Alacak/Borç Özeti -->
+  <div class="stok-section">
+    <div class="stok-title">👥 Kişi Çevir Özeti</div>
+    <div class="kasa-big">
+      <div class="kbc gin"><div class="kbc-label">📥 TOPLAM ÇEVİR ALACAĞI</div><div class="kbc-val tg" id="st-alacak">0 ₺</div><div class="kbc-cnt" id="st-alacak-c">0 kişi</div></div>
+      <div class="kbc cik"><div class="kbc-label">📤 TOPLAM ÇEVİR BORCU</div><div class="kbc-val tr" id="st-borc">0 ₺</div><div class="kbc-cnt" id="st-borc-c">0 kişi</div></div>
+    </div>
+  </div>
+
+  <div style="text-align:right;margin-top:-10px;">
+    <button class="btn btn-ghost btn-sm" onclick="renderStok()">🔄 Yenile</button>
+  </div>
+</div>
+
+<!-- FİYATLAR -->
+<div id="tab-fiyatlar" class="tab-content">
+  <div class="panel">
+    <div class="panel-header">
+      <span>📈 Anlık Altın & Döviz Fiyatları</span>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="stat" id="fiyat-stat">Yükleniyor...</span>
+        <button class="btn btn-ghost btn-sm" onclick="fiyatCek()">🔄 Güncelle</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="fiyat-grid" id="fiyatGrid"><div class="fiyat-card"><div class="fcn td">Yükleniyor...</div></div></div>
+      <p style="font-size:10px;color:var(--text-dim);margin-top:8px;">
+        ★ Fiyatlar <strong>gold-api.com</strong> üzerinden USD spot fiyatı + güncel USD/TRY kuru ile hesaplanmaktadır.
+        Türk altın sikkeleri piyasa primleri dahil yaklaşık değerdir (~%2-4 prim).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- RAPOR -->
+<div id="tab-rapor" class="tab-content">
+  <div class="panel">
+    <div class="panel-header">
+      <span>📋 Günlük Kapanış Raporu</span>
+      <div class="btn-group">
+        <button class="btn btn-gold" onclick="raporOlustur()">📊 Oluştur</button>
+        <button class="btn btn-ghost" onclick="window.print()">🖨️ Yazdır</button>
+      </div>
+    </div>
+    <div class="panel-body" id="raporIcerik"><p class="td" style="font-size:11px;">Raporu oluşturmak için butona basın.</p></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ─── PWA ─────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwa-banner').style.display = 'block';
+});
+document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('pwa-banner').style.display = 'none';
+});
+// iOS detect
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS) document.getElementById('ios-banner').style.display = 'block';
+
+// ─── SERVICE WORKER (inline blob) ────────────────────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE_NAME = 'sarraf-v2';
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(clients.claim());
+    });
+    self.addEventListener('fetch', e => {
+      if (e.request.url.includes('gold-api') || e.request.url.includes('exchangerate') || e.request.url.includes('fonts.googleapis')) {
+        return;
+      }
+      e.respondWith(
+        caches.open(CACHE_NAME).then(cache =>
+          cache.match(e.request).then(cached => {
+            const fresh = fetch(e.request).then(res => {
+              cache.put(e.request, res.clone());
+              return res;
+            }).catch(() => cached);
+            return cached || fresh;
+          })
+        )
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swURL = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swURL).catch(() => {});
+}
+
+// ─── VERİ ───────────────────────────────────────────────────
+let DB = {kasa:[],altin:[],urunler:[],doviz:[],kisiler:[],cevirIslem:[],tarih:'',f:{}};
+const SK='sarrafV4';
+
+const TURLER=[
+  {id:'ceyrek',    ad:'Çeyrek Altın',      gram:1.755, birim:'adet'},
+  {id:'yarim',     ad:'Yarım Altın',        gram:3.510, birim:'adet'},
+  {id:'tam',       ad:'Tam Altın',          gram:7.020, birim:'adet'},
+  {id:'cumhuriyet',ad:'Cumhuriyet / Ata',   gram:7.216, birim:'adet'},
+  {id:'gram',      ad:'Gram Altın (24K)',   gram:1,     birim:'gram'},
+  {id:'k22',       ad:'22 Ayar (gram)',     gram:1,     birim:'gram'},
+  {id:'k18',       ad:'18 Ayar (gram)',     gram:1,     birim:'gram'},
+  {id:'k14',       ad:'14 Ayar (gram)',     gram:1,     birim:'gram'},
+];
+
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toISOString().split('T')[0];
+const saat = () => new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const tl = n => Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
+const uid = () => Date.now() + Math.random();
+
+function load() {
+  try {
+    const old3 = localStorage.getItem('sarrafV3');
+    const s = localStorage.getItem(SK);
+    if (s) {
+      DB = JSON.parse(s);
+    } else if (old3) {
+      // Migrate from v3
+      const old = JSON.parse(old3);
+      DB = {...old, kisiler:[], cevirIslem:[]};
+    }
+    if (!DB.kisiler) DB.kisiler = [];
+    if (!DB.cevirIslem) DB.cevirIslem = [];
+    if (DB.tarih && DB.tarih !== todayStr()) {
+      if (confirm('Yeni gün! Dünün verileri silinsin mi?')) {
+        DB = {kasa:[],altin:[],urunler:[],doviz:[],kisiler:DB.kisiler,cevirIslem:DB.cevirIslem,tarih:todayStr(),f:DB.f||{}};
+      }
+    }
+    DB.tarih = todayStr();
+    DB.f = DB.f || {};
+  } catch(e) {
+    DB = {kasa:[],altin:[],urunler:[],doviz:[],kisiler:[],cevirIslem:[],tarih:todayStr(),f:{}};
+  }
+  save();
+}
+
+function save() {
+  DB.tarih = todayStr();
+  localStorage.setItem(SK, JSON.stringify(DB));
+}
+
+// ─── FİYAT ────────────────────────────────────────────────
+async function fiyatCek() {
+  $('fiyat-stat').textContent = 'Güncelleniyor...';
+  $('fiyat-stat').className = 'stat';
+  try {
+    const gr = await fetch('https://api.gold-api.com/price/XAU');
+    if (!gr.ok) throw new Error('gold');
+    const gd = await gr.json();
+    const usdOz = gd.price;
+    let usdTry = 0;
+    try {
+      const cr = await fetch('https://api.gold-api.com/price/USDTRY');
+      if (cr.ok) { const cd = await cr.json(); usdTry = cd.price; }
+    } catch(e) {}
+    if (!usdTry || usdTry < 5) {
+      try {
+        const cr2 = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+        if (cr2.ok) { const cd2 = await cr2.json(); usdTry = cd2.rates&&cd2.rates.TRY||38.5; }
+      } catch(e) { usdTry = 38.5; }
+    }
+    const g24 = usdOz / 31.1035 * usdTry;
+    DB.f = {
+      usdOz, usdTry,
+      gram24: g24,
+      gram22: g24*(22/24),
+      gram18: g24*(18/24),
+      gram14: g24*(14/24),
+      ceyrek:      g24*1.755*(22/24)*1.035,
+      yarim:       g24*3.510*(22/24)*1.028,
+      tam:         g24*7.020*(22/24)*1.022,
+      cumhuriyet:  g24*7.216*(22/24)*1.04,
+      ts: new Date().toLocaleTimeString('tr-TR')
+    };
+    save();
+    renderFiyatlar();
+    updateHdr();
+    $('fiyat-stat').textContent = '✓ ' + DB.f.ts;
+    $('fiyat-stat').className = 'stat ok';
+    TURLER.forEach(t => updateAltinPiyasa(t.id));
+  } catch(e) {
+    $('fiyat-stat').textContent = '⚠ Bağlantı hatası';
+    $('fiyat-stat').className = 'stat err';
+  }
+}
+
+function renderFiyatlar() {
+  const f = DB.f;
+  if (!f.gram24) { $('fiyatGrid').innerHTML = '<div class="fiyat-card"><div class="fcn td">Veri yok — Güncelle butonuna basın</div></div>'; return; }
+  const items = [
+    {n:'Gram Altın (24K Has)', p:f.gram24,    a:'1 gram'},
+    {n:'22 Ayar (gram)',       p:f.gram22,    a:'1 gram'},
+    {n:'18 Ayar (gram)',       p:f.gram18,    a:'1 gram'},
+    {n:'14 Ayar (gram)',       p:f.gram14,    a:'1 gram'},
+    {n:'Çeyrek Altın',         p:f.ceyrek,    a:'1.755g, 22K, primli'},
+    {n:'Yarım Altın',          p:f.yarim,     a:'3.510g, 22K, primli'},
+    {n:'Tam Altın',            p:f.tam,       a:'7.020g, 22K, primli'},
+    {n:'Cumhuriyet / Ata',     p:f.cumhuriyet,a:'7.216g, 22K, primli'},
+    {n:'USD / TRY',            p:f.usdTry,    a:'dolar kuru'},
+    {n:'Altın USD/oz',         p:f.usdOz,     a:'$ troy oz'},
+  ];
+  $('fiyatGrid').innerHTML = items.map(i=>`
+    <div class="fiyat-card">
+      <div class="fcn">${i.n}</div>
+      <div class="fcp">${i.p.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${i.n.includes('USD')||i.n.includes('Altın USD')?'':'₺'}</div>
+      <div class="fca">${i.a}</div>
+    </div>`).join('');
+}
+
+function updateHdr() {
+  const f = DB.f;
+  if (!f.gram24) return;
+  $('hgram').textContent    = f.gram24.toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
+  $('hceyrek').textContent  = f.ceyrek.toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
+  $('htam').textContent     = f.tam.toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
+  $('husd').textContent     = f.usdTry.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ─── ALTIN SEKMELER ──────────────────────────────────────
+function buildAltinTabs() {
+  const nav = $('altinNav');
+  const con = $('altinContainer');
+  nav.innerHTML = TURLER.map((t,i)=>`<button class="sub-btn${i===0?' active':''}" onclick="sAltinTab('${t.id}',this)">${t.ad}</button>`).join('');
+  con.innerHTML = TURLER.map((t,i) => {
+    const isAdet = ['ceyrek','yarim','tam','cumhuriyet'].includes(t.id);
+    return `
+    <div id="at-${t.id}" class="altin-tc${i===0?' active':''}">
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header">
+          <span>➕ ${t.ad} — Alım / Satım Ekle</span>
+          <span class="stat" id="piy-${t.id}">Fiyat yükleniyor...</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-row c5">
+            <div class="form-group"><label>İşlem</label>
+              <select id="${t.id}-op"><option value="Alış">▼ Alış (Aldım)</option><option value="Satış">▲ Satış (Sattım)</option></select></div>
+            <div class="form-group"><label>${isAdet?'Adet':'Gram'}</label>
+              <input type="number" id="${t.id}-m" placeholder="${isAdet?'1':'1.00'}" step="${isAdet?'1':'0.01'}" oninput="calcA('${t.id}')"></div>
+            <div class="form-group"><label>Birim Fiyat (₺ / ${isAdet?'adet':'gram'})</label>
+              <input type="number" id="${t.id}-f" placeholder="0.00" step="0.01" oninput="calcA('${t.id}')"></div>
+            <div class="form-group"><label>Toplam (₺)</label>
+              <input id="${t.id}-t" class="ro" readonly placeholder="—"></div>
+            <div class="form-group"><label>Not</label>
+              <input type="text" id="${t.id}-n" placeholder="Müşteri..."></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-gold" onclick="altinEkle('${t.id}')">✓ Kaydet</button>
+            <button class="btn btn-ghost btn-sm" onclick="piyasaDoldur('${t.id}')">📈 Piyasa Fiyatını Doldur</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">📋 ${t.ad} — Bugünkü İşlemler</div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Saat</th><th>İşlem</th><th>${isAdet?'Adet':'Gram'}</th><th>Birim Fiyat</th><th>Toplam</th><th>Not</th><th></th></tr></thead>
+            <tbody id="${t.id}-body"><tr><td colspan="7" class="empty-state">Henüz işlem yok.</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function sAltinTab(id, btn) {
+  document.querySelectorAll('.altin-tc').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('#altinNav .sub-btn').forEach(e=>e.classList.remove('active'));
+  $('at-'+id).classList.add('active');
+  btn.classList.add('active');
+  updateAltinPiyasa(id);
+}
+
+function updateAltinPiyasa(id) {
+  const el = $('piy-'+id);
+  if (!el) return;
+  const fm = {ceyrek:DB.f.ceyrek,yarim:DB.f.yarim,tam:DB.f.tam,cumhuriyet:DB.f.cumhuriyet,gram:DB.f.gram24,k22:DB.f.gram22,k18:DB.f.gram18,k14:DB.f.gram14};
+  const p = fm[id];
+  if (p) { el.textContent = 'Piyasa: '+p.toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺'; el.className='stat ok'; }
+  else { el.textContent = 'Fiyat güncellenmemiş'; el.className = 'stat'; }
+}
+
+function piyasaDoldur(id) {
+  const fm = {ceyrek:DB.f.ceyrek,yarim:DB.f.yarim,tam:DB.f.tam,cumhuriyet:DB.f.cumhuriyet,gram:DB.f.gram24,k22:DB.f.gram22,k18:DB.f.gram18,k14:DB.f.gram14};
+  const p = fm[id];
+  if (!p) { alert('Önce Fiyatlar sekmesinden güncelleyin.'); return; }
+  $(id+'-f').value = p.toFixed(2);
+  calcA(id);
+}
+
+function calcA(id) {
+  const m = parseFloat($(id+'-m').value)||0;
+  const f = parseFloat($(id+'-f').value)||0;
+  $(id+'-t').value = m&&f ? (m*f).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺' : '—';
+}
+
+function altinEkle(id) {
+  const tur = TURLER.find(t=>t.id===id);
+  const op = $(id+'-op').value;
+  const m = parseFloat($(id+'-m').value)||0;
+  const f = parseFloat($(id+'-f').value)||0;
+  const not = $(id+'-n').value.trim();
+  if (!m||!f) { alert('Miktar ve birim fiyat giriniz!'); return; }
+  DB.altin.push({id:uid(),saat:saat(),turId:id,turAd:tur.ad,islem:op,miktar:m,fiyat:f,toplam:m*f,not});
+  save(); renderAltinTab(id); refreshOzet();
+  $(id+'-m').value=''; $(id+'-f').value=''; $(id+'-t').value=''; $(id+'-n').value='';
+}
+
+function renderAltinTab(id) {
+  const rows = DB.altin.filter(a=>a.turId===id);
+  const tbody = $(id+'-body');
+  if (!tbody) return;
+  const isAdet = ['ceyrek','yarim','tam','cumhuriyet'].includes(id);
+  if (!rows.length) { tbody.innerHTML='<tr><td colspan="7" class="empty-state">Henüz işlem yok.</td></tr>'; return; }
+  tbody.innerHTML = rows.map(r=>`<tr>
+    <td class="td">${r.saat}</td>
+    <td><span class="badge ${r.islem==='Alış'?'br':'bg'}">${r.islem==='Alış'?'▼ ALIŞ':'▲ SATIŞ'}</span></td>
+    <td>${r.miktar} ${isAdet?'adet':'g'}</td>
+    <td>${tl(r.fiyat)}</td>
+    <td class="${r.islem==='Satış'?'tg':'tr'}">${tl(r.toplam)}</td>
+    <td class="td">${r.not||'—'}</td>
+    <td><button class="btn btn-red btn-sm" onclick="sil('altin',${r.id})">Sil</button></td>
+  </tr>`).join('');
+}
+
+// ─── ANA KASA ────────────────────────────────────────────
+function kasaEkle() {
+  const tur = $('ak-tur').value, kat = $('ak-kat').value;
+  const tutar = parseFloat($('ak-tutar').value)||0;
+  const not = $('ak-not').value.trim();
+  if (!tutar) { alert('Tutar giriniz!'); return; }
+  DB.kasa.push({id:uid(),saat:saat(),tur,kat,tutar,not});
+  save(); renderKasa(); refreshOzet();
+  $('ak-tutar').value=''; $('ak-not').value='';
+}
+
+function renderKasa() {
+  const tbody = $('kasaBody');
+  if (!DB.kasa.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Henüz işlem yok.</td></tr>';
+    ['ak-gt','ak-ct'].forEach(id=>{$(id).textContent='0 ₺';});
+    ['ak-gc','ak-cc'].forEach(id=>{$(id).textContent='0 işlem';});
+    $('ak-net-h').textContent='NET: 0 ₺'; $('ak-net-h').className='stat'; return;
+  }
+  let tG=0,tC=0,cG=0,cC=0;
+  tbody.innerHTML = DB.kasa.map(k=>{
+    if (k.tur==='giris') { tG+=k.tutar; cG++; } else { tC+=k.tutar; cC++; }
+    return `<tr>
+      <td class="td">${k.saat}</td>
+      <td><span class="badge ${k.tur==='giris'?'bg':'br'}">${k.tur==='giris'?'▲ GİRİŞ':'▼ ÇIKIŞ'}</span></td>
+      <td><span class="badge bo">${k.kat}</span></td>
+      <td>${k.not||'—'}</td>
+      <td class="${k.tur==='giris'?'tg':'tr'}">${k.tur==='giris'?'+':'-'}${tl(k.tutar)}</td>
+      <td><button class="btn btn-red btn-sm" onclick="sil('kasa',${k.id})">Sil</button></td>
+    </tr>`;
+  }).join('');
+  $('ak-gt').textContent=tl(tG); $('ak-ct').textContent=tl(tC);
+  $('ak-gc').textContent=cG+' işlem'; $('ak-cc').textContent=cC+' işlem';
+  const net = tG-tC;
+  $('ak-net-h').textContent = 'NET: '+tl(net);
+  $('ak-net-h').className = 'stat '+(net>=0?'ok':'err');
+}
+
+// ─── KUYUM ───────────────────────────────────────────────
+function calcUKar() {
+  const a=parseFloat($('u-alis').value)||0, s=parseFloat($('u-satis').value)||0;
+  const adet=parseInt($('u-adet').value)||1;
+  $('u-kar').value = a&&s ? tl((s-a)*adet) : '—';
+}
+
+function urunEkle() {
+  const ad = $('u-ad').value.trim();
+  if (!ad) { alert('Ürün adı boş olamaz!'); return; }
+  const satis = parseFloat($('u-satis').value)||0;
+  if (!satis) { alert('Satış fiyatı giriniz!'); return; }
+  DB.urunler.push({id:uid(),saat:saat(),ad,kat:$('u-kat').value,gram:parseFloat($('u-gram').value)||0,
+    adet:parseInt($('u-adet').value)||1,alis:parseFloat($('u-alis').value)||0,satis,
+    odeme:$('u-odeme').value,not:$('u-not').value.trim()});
+  save(); renderUrun(); refreshOzet();
+  ['u-ad','u-gram','u-alis','u-satis','u-not'].forEach(i=>{$(i).value='';});
+  $('u-adet').value='1'; $('u-kar').value='—';
+}
+
+function renderUrun() {
+  const tbody = $('urunBody');
+  if (!DB.urunler.length) { tbody.innerHTML='<tr><td colspan="11" class="empty-state">Henüz satış yok.</td></tr>'; $('urunTop').style.display='none'; return; }
+  let tA=0,tC=0,tK=0;
+  tbody.innerHTML = DB.urunler.map(u=>{
+    const kar = u.alis ? (u.satis-u.alis)*u.adet : null;
+    tA+=u.adet; tC+=u.satis*u.adet; if(kar!==null) tK+=kar;
+    return `<tr>
+      <td class="td">${u.saat}</td>
+      <td><strong>${u.ad}</strong></td>
+      <td><span class="badge bo">${u.kat}</span></td>
+      <td class="td">${u.gram?u.gram+'g':'—'}</td>
+      <td>${u.adet}</td>
+      <td class="td">${u.alis?tl(u.alis):'—'}</td>
+      <td class="tg">${tl(u.satis)}</td>
+      <td class="${kar!==null?(kar>=0?'tg':'tr'):''}">${kar!==null?tl(kar):'—'}</td>
+      <td><span class="badge bb">${u.odeme}</span></td>
+      <td class="td">${u.not||'—'}</td>
+      <td><button class="btn btn-red btn-sm" onclick="sil('urun',${u.id})">Sil</button></td>
+    </tr>`;
+  }).join('');
+  $('urunTop').style.display='block';
+  $('ut-a').textContent=tA; $('ut-c').textContent=tl(tC); $('ut-k').textContent=tl(tK);
+}
+
+// ─── DÖVİZ ──────────────────────────────────────────────
+function calcD() {
+  const m=parseFloat($('d-miktar').value)||0, k=parseFloat($('d-kur').value)||0;
+  $('d-toplam').value = m&&k ? (m*k).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺' : '—';
+}
+
+function dovizEkle() {
+  const islem=$('d-islem').value, tur=$('d-tur').value;
+  const miktar=parseFloat($('d-miktar').value)||0, kur=parseFloat($('d-kur').value)||0;
+  if (!miktar||!kur) { alert('Miktar ve kur giriniz!'); return; }
+  DB.doviz.push({id:uid(),saat:saat(),islem,tur,miktar,kur,toplam:miktar*kur,not:$('d-not').value.trim()});
+  save(); renderDoviz(); refreshOzet();
+  ['d-miktar','d-kur','d-not'].forEach(i=>{$(i).value='';}); $('d-toplam').value='';
+}
+
+function renderDoviz() {
+  const tbody = $('dovizBody');
+  if (!DB.doviz.length) { tbody.innerHTML='<tr><td colspan="8" class="empty-state">Henüz işlem yok.</td></tr>'; return; }
+  tbody.innerHTML = DB.doviz.map(d=>`<tr>
+    <td class="td">${d.saat}</td>
+    <td><span class="badge ${d.islem==='Alış'?'br':'bg'}">${d.islem==='Alış'?'▼ ALIŞ':'▲ SATIŞ'}</span></td>
+    <td class="to">${d.tur}</td>
+    <td>${d.miktar}</td>
+    <td>${d.kur.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    <td class="${d.islem==='Satış'?'tg':'tr'}">${tl(d.toplam)}</td>
+    <td class="td">${d.not||'—'}</td>
+    <td><button class="btn btn-red btn-sm" onclick="sil('doviz',${d.id})">Sil</button></td>
+  </tr>`).join('');
+}
+
+// ─── KİŞİLER ────────────────────────────────────────────
+function kisiEkle() {
+  const ad = $('kisi-ad').value.trim();
+  if (!ad) { alert('Kişi adı boş olamaz!'); return; }
+  if (DB.kisiler.find(k=>k.ad.toLowerCase()===ad.toLowerCase())) { alert('Bu isimde kişi zaten var!'); return; }
+  const tel = $('kisi-tel').value.trim();
+  DB.kisiler.push({id:uid(), ad, tel, saat:saat()});
+  save(); renderKisiler(); buildKisiSelect();
+  $('kisi-ad').value=''; $('kisi-tel').value='';
+}
+
+function kisiSil(id) {
+  if (!confirm('Kişi ve tüm işlemleri silinsin mi?')) return;
+  DB.kisiler = DB.kisiler.filter(k=>k.id!==id);
+  DB.cevirIslem = DB.cevirIslem.filter(c=>c.kisId!==id);
+  save(); renderKisiler(); buildKisiSelect();
+  $('kisi-islem-panel').classList.remove('open');
+}
+
+function buildKisiSelect() {
+  const sel = $('ci-kis');
+  sel.innerHTML = '<option value="">— Kişi Seçin —</option>' +
+    DB.kisiler.map(k=>`<option value="${k.id}">${k.ad}</option>`).join('');
+}
+
+function cevirEkle() {
+  const kisId = $('ci-kis').value;
+  if (!kisId) { alert('Kişi seçiniz!'); return; }
+  const tur = $('ci-tur').value;
+  const tutar = parseFloat($('ci-tutar').value)||0;
+  const aciklama = $('ci-acik').value.trim();
+  if (!tutar) { alert('Tutar giriniz!'); return; }
+  const kis = DB.kisiler.find(k=>k.id==kisId);
+  DB.cevirIslem.push({id:uid(), kisId:Number(kisId), kisAd:kis.ad, tur, tutar, aciklama, saat:saat(), tarih:todayStr()});
+  save(); renderKisiler(); refreshKisiPanel(Number(kisId));
+  $('ci-tutar').value=''; $('ci-acik').value='';
+}
+
+function cevirSil(id) {
+  if (!confirm('İşlem silinsin mi?')) return;
+  const item = DB.cevirIslem.find(c=>c.id===id);
+  DB.cevirIslem = DB.cevirIslem.filter(c=>c.id!==id);
+  save(); renderKisiler();
+  if (item) refreshKisiPanel(item.kisId);
+}
+
+function kisiDetay(kisId) {
+  // Toggle seçili durumu
+  const card = document.querySelector(`.kisi-card[data-id="${kisId}"]`);
+  const panel = $('kisi-islem-panel');
+  const allCards = document.querySelectorAll('.kisi-card');
+  const wasSelected = card && card.classList.contains('selected');
+  allCards.forEach(c=>c.classList.remove('selected'));
+  if (wasSelected) { panel.classList.remove('open'); return; }
+  if (card) card.classList.add('selected');
+  panel.classList.add('open');
+  refreshKisiPanel(kisId);
+}
+
+function refreshKisiPanel(kisId) {
+  const kis = DB.kisiler.find(k=>k.id===kisId);
+  if (!kis) return;
+  const islemler = DB.cevirIslem.filter(c=>c.kisId===kisId);
+  $('kisi-islem-baslik').textContent = `📋 ${kis.ad} — İşlem Geçmişi`;
+  const tbody = $('kisiIslemBody');
+  if (!islemler.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Bu kişi için henüz işlem yok.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = islemler.map(c=>`<tr>
+    <td class="td">${c.saat}</td>
+    <td><span class="badge ${c.tur==='alacak'?'bg':'br'}">${c.tur==='alacak'?'📥 ALACAK':'📤 BORÇ'}</span></td>
+    <td>${c.aciklama||'—'}</td>
+    <td class="${c.tur==='alacak'?'tg':'tr'}">${tl(c.tutar)}</td>
+    <td><button class="btn btn-red btn-sm" onclick="cevirSil(${c.id})">Sil</button></td>
+  </tr>`).join('');
+}
+
+function renderKisiler() {
+  const grid = $('kisilerGrid');
+  if (!DB.kisiler.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-dim);font-size:11px;letter-spacing:1px;">Henüz kişi eklenmedi. Yukarıdan kişi ekleyin.</div>';
+    // Update özet cards
+    $('ksk-alacak').textContent = '0 ₺';
+    $('ksk-borc').textContent   = '0 ₺';
+    $('ksk-net').textContent    = '0 ₺';
+    $('ksk-net').className      = 'card-value';
+    $('ksk-alacak-c').textContent = '0 kişi';
+    $('ksk-borc-c').textContent   = '0 kişi';
+    return;
+  }
+
+  let totalAlacak=0, totalBorc=0, alacakKisi=0, borcKisi=0;
+
+  grid.innerHTML = DB.kisiler.map(k=>{
+    const islemler = DB.cevirIslem.filter(c=>c.kisId===k.id);
+    const alacak = islemler.filter(c=>c.tur==='alacak').reduce((s,c)=>s+c.tutar,0);
+    const borc   = islemler.filter(c=>c.tur==='borc').reduce((s,c)=>s+c.tutar,0);
+    const net    = alacak - borc;
+    totalAlacak += alacak; totalBorc += borc;
+    if (alacak > borc) alacakKisi++;
+    if (borc > alacak) borcKisi++;
+    const netClass = net>0?'alacak':net<0?'borc':'sifir';
+    const netLabel = net>0?'Net Alacak':net<0?'Net Borç':'Dengede';
+    const netColor = net>0?'tg':net<0?'tr':'to';
+    return `<div class="kisi-card" data-id="${k.id}" onclick="kisiDetay(${k.id})">
+      <div class="kisi-card-head">
+        <div>
+          <div class="kisi-name">${k.ad}</div>
+          ${k.tel?`<div style="font-size:9px;color:var(--text-dim);margin-top:2px;">📞 ${k.tel}</div>`:''}
+        </div>
+        <button class="btn btn-red btn-sm" onclick="event.stopPropagation();kisiSil(${k.id})">Sil</button>
+      </div>
+      <div class="kisi-body">
+        <div class="kisi-stat-row">
+          <div class="kisi-stat">
+            <div class="kisi-stat-label">Çevir Alacağı</div>
+            <div class="kisi-stat-val tg">${alacak>0?tl(alacak):'—'}</div>
+          </div>
+          <div class="kisi-stat">
+            <div class="kisi-stat-label">Çevir Borcu</div>
+            <div class="kisi-stat-val tr">${borc>0?tl(borc):'—'}</div>
+          </div>
+        </div>
+        <div class="kisi-net ${netClass}">
+          <span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);">${netLabel}</span>
+          <span class="${netColor}" style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;">${Math.abs(net)>0?tl(Math.abs(net)):'0 ₺'}</span>
+        </div>
+        <div style="font-size:9px;color:var(--text-dim);margin-top:6px;text-align:right;">${islemler.length} işlem • Detay için tıklayın</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('ksk-alacak').textContent = tl(totalAlacak);
+  $('ksk-borc').textContent   = tl(totalBorc);
+  const net = totalAlacak - totalBorc;
+  $('ksk-net').textContent    = tl(net);
+  $('ksk-net').className      = 'card-value '+(net>=0?'pos':'neg');
+  $('ksk-alacak-c').textContent = alacakKisi+' kişi';
+  $('ksk-borc-c').textContent   = borcKisi+' kişi';
+}
+
+// ─── STOK ───────────────────────────────────────────────
+function renderStok() {
+  // Kasa
+  const kG = DB.kasa.filter(k=>k.tur==='giris').reduce((s,k)=>s+k.tutar,0);
+  const kC = DB.kasa.filter(k=>k.tur==='cikis').reduce((s,k)=>s+k.tutar,0);
+  const uC = DB.urunler.reduce((s,u)=>s+u.satis*u.adet,0);
+  const aC = DB.altin.reduce((s,a)=>s+a.toplam,0);
+  const dC = DB.doviz.reduce((s,d)=>s+d.toplam,0);
+  $('st-kg').textContent    = tl(kG);
+  $('st-kc').textContent    = tl(kC);
+  const knet = kG-kC;
+  const knetEl = $('st-knet');
+  knetEl.textContent  = tl(knet);
+  knetEl.className    = 'card-value '+(knet>=0?'pos':'neg');
+  $('st-ttoplam').textContent = tl(uC+aC+dC);
+
+  // Altın Stok
+  const altinGrid = $('stok-altin-grid');
+  const altinOzet = {};
+  TURLER.forEach(t => { altinOzet[t.id] = {ad:t.ad,birim:t.birim,alis:0,satis:0}; });
+  DB.altin.forEach(a => {
+    if (!altinOzet[a.turId]) return;
+    if (a.islem==='Alış')  altinOzet[a.turId].alis  += a.miktar;
+    else                    altinOzet[a.turId].satis += a.miktar;
+  });
+  altinGrid.innerHTML = TURLER.map(t=>{
+    const o = altinOzet[t.id];
+    const stok = o.alis - o.satis;
+    const cls = stok>0?'pos':stok<0?'neg':'zero';
+    const posClass = stok>0?'pos':'neg';
+    return `<div class="stok-item ${stok>0?'pos':stok<0?'neg':'zero'}">
+      <div class="stok-name">${t.ad}</div>
+      <div class="stok-val ${stok>0?'tg':stok<0?'tr':'td'}">${stok.toLocaleString('tr-TR',{maximumFractionDigits:3})} ${t.birim}</div>
+      <div class="stok-detail">
+        <span class="tr">Alış: ${o.alis} ${t.birim}</span><br>
+        <span class="tg">Satış: ${o.satis} ${t.birim}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Döviz Stok
+  const dovizGrid = $('stok-doviz-grid');
+  const dovizOzet = {};
+  DB.doviz.forEach(d => {
+    if (!dovizOzet[d.tur]) dovizOzet[d.tur] = {alis:0,satis:0,alisT:0,satisT:0};
+    if (d.islem==='Alış') { dovizOzet[d.tur].alis+=d.miktar; dovizOzet[d.tur].alisT+=d.toplam; }
+    else { dovizOzet[d.tur].satis+=d.miktar; dovizOzet[d.tur].satisT+=d.toplam; }
+  });
+  const dovizKeys = Object.keys(dovizOzet);
+  if (!dovizKeys.length) {
+    dovizGrid.innerHTML = '<div style="grid-column:1/-1;" class="empty-state">Döviz işlemi girilmedi.</div>';
+  } else {
+    dovizGrid.innerHTML = dovizKeys.map(tur=>{
+      const o = dovizOzet[tur];
+      const stok = o.alis - o.satis;
+      return `<div class="stok-item ${stok>0?'pos':stok<0?'neg':'zero'}">
+        <div class="stok-name">${tur}</div>
+        <div class="stok-val ${stok>0?'tg':stok<0?'tr':'td'}">${stok.toLocaleString('tr-TR',{maximumFractionDigits:2})} ${tur}</div>
+        <div class="stok-detail">
+          <span class="tr">Alış: ${o.alis} ${tur} (${tl(o.alisT)})</span><br>
+          <span class="tg">Satış: ${o.satis} ${tur} (${tl(o.satisT)})</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Kişi Alacak/Borç
+  let tAlacak=0, tBorc=0, alacakK=0, borcK=0;
+  DB.kisiler.forEach(k=>{
+    const islemler = DB.cevirIslem.filter(c=>c.kisId===k.id);
+    const a = islemler.filter(c=>c.tur==='alacak').reduce((s,c)=>s+c.tutar,0);
+    const b = islemler.filter(c=>c.tur==='borc').reduce((s,c)=>s+c.tutar,0);
+    tAlacak += a; tBorc += b;
+    if (a>b) alacakK++; if (b>a) borcK++;
+  });
+  $('st-alacak').textContent   = tl(tAlacak);
+  $('st-borc').textContent     = tl(tBorc);
+  $('st-alacak-c').textContent = alacakK + ' kişide alacak';
+  $('st-borc-c').textContent   = borcK + ' kişide borç';
+}
+
+// ─── SİL ────────────────────────────────────────────────
+function sil(tur, id) {
+  if (!confirm('Silinsin mi?')) return;
+  if (tur==='altin') {
+    const item = DB.altin.find(x=>x.id===id);
+    DB.altin = DB.altin.filter(x=>x.id!==id);
+    save(); if(item) renderAltinTab(item.turId); refreshOzet(); return;
+  }
+  DB[tur==='kasa'?'kasa':tur==='urun'?'urunler':'doviz'] =
+    DB[tur==='kasa'?'kasa':tur==='urun'?'urunler':'doviz'].filter(x=>x.id!==id);
+  save(); renderKasa(); renderUrun(); renderDoviz(); refreshOzet();
+}
+
+// ─── ÖZET ───────────────────────────────────────────────
+function refreshOzet() {
+  const kG = DB.kasa.filter(k=>k.tur==='giris').reduce((s,k)=>s+k.tutar,0);
+  const kC = DB.kasa.filter(k=>k.tur==='cikis').reduce((s,k)=>s+k.tutar,0);
+  const uC = DB.urunler.reduce((s,u)=>s+u.satis*u.adet,0);
+  const uA = DB.urunler.reduce((s,u)=>s+u.adet,0);
+  const aC = DB.altin.reduce((s,a)=>s+a.toplam,0);
+  const net = kG-kC;
+  $('s-kg').textContent = tl(kG); $('s-kc').textContent = tl(kC);
+  $('s-net').textContent = tl(net);
+  $('s-net').className = 'card-value '+(net>=0?'pos':'neg');
+  $('s-uc').textContent = tl(uC); $('s-ua').textContent = uA+' adet';
+  $('s-ac').textContent = tl(aC); $('s-ai').textContent = DB.altin.length+' işlem';
+
+  const all = [
+    ...DB.urunler.map(u=>({s:u.saat,tur:'Kuyum Satış',desc:u.ad+' x'+u.adet,tutar:tl(u.satis*u.adet),kat:u.kat})),
+    ...DB.kasa.map(k=>({s:k.saat,tur:k.tur==='giris'?'Kasa Girişi':'Kasa Çıkışı',desc:k.not||k.kat,tutar:(k.tur==='giris'?'+':'-')+tl(k.tutar),kat:k.kat})),
+    ...DB.altin.map(a=>({s:a.saat,tur:'Altın '+a.islem,desc:a.turAd+' '+a.miktar,tutar:tl(a.toplam),kat:a.turAd})),
+    ...DB.doviz.map(d=>({s:d.saat,tur:'Döviz '+d.islem,desc:d.tur+' '+d.miktar,tutar:tl(d.toplam),kat:d.tur})),
+    ...DB.cevirIslem.map(c=>({s:c.saat,tur:c.tur==='alacak'?'Çevir Alacak':'Çevir Borç',desc:c.kisAd+(c.aciklama?' — '+c.aciklama:''),tutar:tl(c.tutar),kat:'Kişiler'})),
+  ].sort((a,b)=>b.s.localeCompare(a.s)).slice(0,20);
+
+  const tb = $('sonBody');
+  if (!all.length) { tb.innerHTML='<tr><td colspan="5" class="empty-state">Henüz işlem girilmedi.</td></tr>'; return; }
+  tb.innerHTML = all.map(a=>`<tr>
+    <td class="td">${a.s}</td>
+    <td><span class="badge ${a.tur.includes('Giriş')||a.tur.includes('Satış')||a.tur.includes('Alacak')?'bg':'br'}">${a.tur}</span></td>
+    <td>${a.desc}</td>
+    <td class="to">${a.tutar}</td>
+    <td><span class="badge bo">${a.kat}</span></td>
+  </tr>`).join('');
+}
+
+// ─── RAPOR ──────────────────────────────────────────────
+function raporOlustur() {
+  const kG=DB.kasa.filter(k=>k.tur==='giris').reduce((s,k)=>s+k.tutar,0);
+  const kC=DB.kasa.filter(k=>k.tur==='cikis').reduce((s,k)=>s+k.tutar,0);
+  const uC=DB.urunler.reduce((s,u)=>s+u.satis*u.adet,0);
+  const uK=DB.urunler.filter(u=>u.alis).reduce((s,u)=>s+(u.satis-u.alis)*u.adet,0);
+  const aA=DB.altin.filter(a=>a.islem==='Alış').reduce((s,a)=>s+a.toplam,0);
+  const aS=DB.altin.filter(a=>a.islem==='Satış').reduce((s,a)=>s+a.toplam,0);
+  const dA=DB.doviz.filter(d=>d.islem==='Alış').reduce((s,d)=>s+d.toplam,0);
+  const dS=DB.doviz.filter(d=>d.islem==='Satış').reduce((s,d)=>s+d.toplam,0);
+  const cA=DB.cevirIslem.filter(c=>c.tur==='alacak').reduce((s,c)=>s+c.tutar,0);
+  const cB=DB.cevirIslem.filter(c=>c.tur==='borc').reduce((s,c)=>s+c.tutar,0);
+
+  const altinOzet = {};
+  DB.altin.forEach(a=>{
+    if (!altinOzet[a.turAd]) altinOzet[a.turAd]={a:0,s:0,am:0,sm:0};
+    if (a.islem==='Alış') { altinOzet[a.turAd].a+=a.toplam; altinOzet[a.turAd].am+=a.miktar; }
+    else { altinOzet[a.turAd].s+=a.toplam; altinOzet[a.turAd].sm+=a.miktar; }
+  });
+
+  const tarih = new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('raporIcerik').innerHTML = `
+    <div class="rapor-grid" style="margin-bottom:20px;">
+      <div>
+        <div class="panel-header" style="border-radius:4px;margin-bottom:12px;">🏦 Ana Kasa</div>
+        <div class="oi"><span>Nakit Giriş</span><span class="tg">${tl(kG)}</span></div>
+        <div class="oi"><span>Nakit Çıkış</span><span class="tr">${tl(kC)}</span></div>
+        <div class="oi"><span><strong>Net Kasa</strong></span><span class="${kG-kC>=0?'tg':'tr'}"><strong>${tl(kG-kC)}</strong></span></div>
+      </div>
+      <div>
+        <div class="panel-header" style="border-radius:4px;margin-bottom:12px;">💍 Kuyum Satışları</div>
+        <div class="oi"><span>Toplam Adet</span><span class="to">${DB.urunler.reduce((s,u)=>s+u.adet,0)} adet</span></div>
+        <div class="oi"><span>Toplam Ciro</span><span class="tg">${tl(uC)}</span></div>
+        <div class="oi"><span>Kâr (Hesaplanan)</span><span class="tg">${tl(uK)}</span></div>
+      </div>
+    </div>
+    <div class="panel-header" style="border-radius:4px;margin-bottom:12px;">🥇 Altın İşlemleri (türe göre)</div>
+    ${Object.keys(altinOzet).length?Object.entries(altinOzet).map(([k,v])=>`
+      <div class="oi"><span>${k}</span><span style="font-size:11px;text-align:right">
+        <span class="tr">Alış: ${tl(v.a)}</span> &nbsp;|&nbsp; <span class="tg">Satış: ${tl(v.s)}</span>
+      </span></div>`).join('') : `<div class="oi"><span class="td">Altın işlemi yok</span></div>`}
+    <div class="divider"></div>
+    <div class="rapor-grid" style="margin-top:8px;">
+      <div>
+        <div class="panel-header" style="border-radius:4px;margin-bottom:12px;">💱 Döviz</div>
+        <div class="oi"><span>Alış Toplam</span><span class="tr">${tl(dA)}</span></div>
+        <div class="oi"><span>Satış Toplam</span><span class="tg">${tl(dS)}</span></div>
+      </div>
+      <div>
+        <div class="panel-header" style="border-radius:4px;margin-bottom:12px;">👥 Çevir Bakiye</div>
+        <div class="oi"><span>Çevir Alacağı</span><span class="tg">${tl(cA)}</span></div>
+        <div class="oi"><span>Çevir Borcu</span><span class="tr">${tl(cB)}</span></div>
+        <div class="oi"><span><strong>Net</strong></span><span class="${cA-cB>=0?'tg':'tr'}"><strong>${tl(cA-cB)}</strong></span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="background:var(--bg3);border:1px solid var(--gold-dark);border-radius:6px;padding:20px;box-shadow:0 0 24px rgba(27,90,138,.2);">
+      <div style="font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:16px;">📊 ${tarih} — GÜN SONU ÖZET</div>
+      <div class="oi"><span>Kasa Net</span><span>${tl(kG-kC)}</span></div>
+      <div class="oi"><span>Kuyum Cirosu</span><span>${tl(uC)}</span></div>
+      <div class="oi"><span>Altın Satış</span><span>${tl(aS)}</span></div>
+      <div class="oi"><span>Döviz Satış</span><span>${tl(dS)}</span></div>
+      <div class="oi"><span>Çevir Net</span><span>${tl(cA-cB)}</span></div>
+      <div class="oi">
+        <span style="font-size:16px;font-family:'Cormorant Garamond',serif;"><strong>TOPLAM GÜN SONU</strong></span>
+        <span style="font-size:24px;font-family:'Cormorant Garamond',serif;font-weight:700;" class="${(kG-kC+uC+aS+dS)>=0?'tg':'tr'}">${tl(kG-kC+uC+aS+dS)}</span>
+      </div>
+    </div>
+    <div class="btn-group" style="margin-top:16px;">
+      <button class="btn btn-ghost" onclick="window.print()">🖨️ Yazdır / PDF</button>
+    </div>`;
+}
+
+// ─── TAB & INIT ──────────────────────────────────────────
+function sTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.main-nav .tab-btn').forEach(e=>e.classList.remove('active'));
+  $('tab-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='ozet'||id==='rapor') refreshOzet();
+  if (id==='fiyatlar') renderFiyatlar();
+  if (id==='altin') { TURLER.forEach(t=>renderAltinTab(t.id)); updateAltinPiyasa('ceyrek'); }
+  if (id==='kisiler') { renderKisiler(); buildKisiSelect(); }
+  if (id==='stok') renderStok();
+}
+
+function setDate() {
+  const n = new Date();
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  $('hDate').textContent = n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+  $('hDay').textContent  = days[n.getDay()];
+}
+
+load();
+setDate();
+buildAltinTabs();
+renderKasa(); renderUrun(); renderDoviz();
+TURLER.forEach(t=>renderAltinTab(t.id));
+refreshOzet();
+updateHdr();
+buildKisiSelect();
+fiyatCek();
+</script>
+</body>
+</html>
